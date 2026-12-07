@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Jogo para crianças treinarem somas de cabeça.">
+  <meta name="theme-color" content="#7b5cff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Soma">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Desafio da Soma</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icone-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topo">
+      <div class="topo-linha">
+        <div>
+          <h1>Desafio da Soma</h1>
+          <p id="info-nivel" class="info-nivel"></p>
+        </div>
+        <span id="selo-nivel" class="selo-nivel">Nível 1</span>
+      </div>
+      <div id="rodadas" class="rodadas" role="img"></div>
+    </header>
+
+    <section class="palco">
+      <div id="progresso" class="progresso" aria-hidden="true"></div>
+      <div id="visor" class="visor">?</div>
+      <p id="equacao" class="equacao"></p>
+      <p id="mensagem" class="mensagem" aria-live="polite"></p>
+    </section>
+
+    <div id="teclado" class="teclado" aria-label="Teclado numérico">
+      <button type="button" data-tecla="1">1</button>
+      <button type="button" data-tecla="2">2</button>
+      <button type="button" data-tecla="3">3</button>
+      <button type="button" data-tecla="4">4</button>
+      <button type="button" data-tecla="5">5</button>
+      <button type="button" data-tecla="6">6</button>
+      <button type="button" data-tecla="7">7</button>
+      <button type="button" data-tecla="8">8</button>
+      <button type="button" data-tecla="9">9</button>
+      <button type="button" data-tecla="0" class="tecla-zero">0</button>
+      <button type="button" data-tecla="apagar" class="tecla-apagar" aria-label="Apagar">⌫</button>
+    </div>
+
+    <button id="btn-acao" type="button" class="btn-acao">Começar</button>
+  </main>
+
+  <div id="aviso" class="aviso" role="dialog" aria-modal="true" aria-labelledby="aviso-titulo" hidden>
+    <div class="aviso-cartao">
+      <div id="aviso-emoji" class="aviso-emoji" aria-hidden="true"></div>
+      <h2 id="aviso-titulo"></h2>
+      <p id="aviso-texto"></p>
+      <button id="aviso-botao" type="button" class="btn-acao"></button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
