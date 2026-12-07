@@ -1,18 +1,21 @@
 // ---------- Configuração ----------
 
 // Cada nível define quantos números aparecem e o valor máximo que a soma pode ter.
-// Para ajustar a dificuldade, basta mudar esta tabela.
+// Nos níveis 1 a 9 cada número tem um só algarismo (1 a 9).
+// No nível 10 (`emDezenas`) os números são dezenas redondas: 10, 20 … 90.
+// A dificuldade sobe bem devagar, pensando em crianças de 5 a 10 anos.
+// Para ajustar, basta mudar esta tabela.
 const NIVEIS = [
-  { quantidade: 2,  somaMaxima: 9,   cor: '#e63946' },
-  { quantidade: 3,  somaMaxima: 10,  cor: '#f3722c' },
-  { quantidade: 4,  somaMaxima: 20,  cor: '#d68c00' },
-  { quantidade: 5,  somaMaxima: 30,  cor: '#43aa8b' },
-  { quantidade: 6,  somaMaxima: 40,  cor: '#2a9d8f' },
-  { quantidade: 7,  somaMaxima: 50,  cor: '#277da1' },
-  { quantidade: 8,  somaMaxima: 60,  cor: '#4361ee' },
-  { quantidade: 9,  somaMaxima: 70,  cor: '#7209b7' },
-  { quantidade: 10, somaMaxima: 85,  cor: '#b5179e' },
-  { quantidade: 11, somaMaxima: 100, cor: '#f72585' },
+  { quantidade: 2, somaMaxima: 9,   cor: '#e63946' },
+  { quantidade: 2, somaMaxima: 12,  cor: '#f3722c' }, // primeiras somas que passam de 10
+  { quantidade: 3, somaMaxima: 12,  cor: '#d68c00' },
+  { quantidade: 3, somaMaxima: 15,  cor: '#43aa8b' },
+  { quantidade: 3, somaMaxima: 18,  cor: '#2a9d8f' },
+  { quantidade: 4, somaMaxima: 20,  cor: '#277da1' },
+  { quantidade: 4, somaMaxima: 24,  cor: '#4361ee' },
+  { quantidade: 4, somaMaxima: 28,  cor: '#7209b7' },
+  { quantidade: 5, somaMaxima: 30,  cor: '#b5179e' },
+  { quantidade: 3, somaMaxima: 100, cor: '#f72585', emDezenas: true },
 ];
 
 const RODADAS_POR_NIVEL = 8;      // quantas contas a criança faz em cada nível
@@ -65,21 +68,24 @@ function sortear(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// Gera `quantidade` números inteiros (todos maiores que zero)
-// cuja soma nunca passa de `somaMaxima`.
-function gerarNumeros({ quantidade, somaMaxima }) {
-  // Evita somas muito pequenas (ex.: onze números "1"), que deixariam o nível sem graça.
-  const somaMinima = Math.max(quantidade, Math.ceil(somaMaxima / 3));
-  const soma = sortear(somaMinima, somaMaxima);
+// Gera os números de uma rodada. Cada número sai de um algarismo de 1 a 9;
+// nos níveis `emDezenas` esse algarismo vira dezena redonda (3 → 30).
+// A soma nunca passa de `somaMaxima`.
+function gerarNumeros({ quantidade, somaMaxima, emDezenas = false }) {
+  const escala = emDezenas ? 10 : 1;
+  const limite = somaMaxima / escala;
+  // Evita somas muito pequenas, que deixariam o nível sem graça.
+  const somaMinima = Math.max(quantidade, Math.ceil(limite / 3));
 
-  // Corta o intervalo de 0 até `soma` em pontos diferentes;
-  // o tamanho de cada pedaço é um dos números da rodada.
-  const cortes = new Set();
-  while (cortes.size < quantidade - 1) {
-    cortes.add(sortear(1, soma - 1));
-  }
-  const pontos = [0, ...[...cortes].sort((a, b) => a - b), soma];
-  return pontos.slice(1).map((ponto, i) => ponto - pontos[i]);
+  // Sorteia os algarismos e tenta de novo até a soma ficar dentro dos limites.
+  let algarismos;
+  let soma;
+  do {
+    algarismos = Array.from({ length: quantidade }, () => sortear(1, 9));
+    soma = algarismos.reduce((total, n) => total + n, 0);
+  } while (soma < somaMinima || soma > limite);
+
+  return algarismos.map((n) => n * escala);
 }
 
 // ---------- Progresso salvo no aparelho ----------
@@ -169,7 +175,8 @@ function atualizarCabecalho() {
   const nivel = NIVEIS[estado.nivel];
   document.documentElement.style.setProperty('--cor-nivel', nivel.cor);
   el.seloNivel.textContent = `Nível ${estado.nivel + 1}`;
-  el.infoNivel.textContent = `${nivel.quantidade} números · soma até ${nivel.somaMaxima}`;
+  const tipo = nivel.emDezenas ? 'dezenas' : 'números';
+  el.infoNivel.textContent = `${nivel.quantidade} ${tipo} · soma até ${nivel.somaMaxima}`;
   desenharRodadas();
 }
 
